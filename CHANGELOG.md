@@ -12,3 +12,4 @@
 - Temperature model: roughly x2 speed per 10C, clamped.
 - Safety checker covers mould, pink slime, kahm yeast and more.
 - Starter kit total Rs 2,672 with typical Indian prices.
+- Published on GitHub Pages from main, root folder.
