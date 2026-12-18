@@ -13,3 +13,4 @@ LICENSE                 MIT
 .nojekyll               serve files exactly as they are
 All files are served from the repository root.
 Photos are WebP to keep the page light on mobile data.
+QA suite needs jsdom; the app itself needs nothing.
