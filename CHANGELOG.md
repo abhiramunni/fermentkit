@@ -1,0 +1,10 @@
+# Changelog
+
+## 2026-12-18 — FermentKit ships
+- Pantry-shelf layout: dark wood rail, jar cards on a plank, live clocks.
+- 14 ferment presets with ready-signs; kitchen-temperature slider adjusts
+  every window (roughly x2 per 10C).
+- Salt calculator by total weight, safety checker, taste log, starter
+  kit with prices, six guides.
+- Cinematic bubble intro, three-step tour, localStorage only.
+- QA: 64/64 jsdom assertions, node --check clean.
