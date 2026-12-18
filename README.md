@@ -73,3 +73,4 @@ Built as one HTML file — open it anywhere, it just works.
 Works offline after first load, except the web fonts.
 Your data never leaves your browser.
 Taste early, taste often — the timer only says when to start.
+Made for home kitchens, from batter to vinegar.
