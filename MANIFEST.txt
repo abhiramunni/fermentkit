@@ -11,3 +11,4 @@ README.md               this project, explained
 CHANGELOG.md            what changed, when
 LICENSE                 MIT
 .nojekyll               serve files exactly as they are
+All files are served from the repository root.
