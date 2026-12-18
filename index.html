@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FermentKit — Good Things Bubble</title>
+<meta name="description" content="FermentKit times your dosa batter, curd, pickles, kombucha and kraut properly — jar shelf, salt maths, temperature help, taste log and a plain-language safety check. Free, no signup.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a10;--ink2:#5d4633;--bronze:#a9712f;--amber:#e8a33d;--gold:#c9973f;--terra:#b4532a;--rust:#8f3a1e;--cream:#fffaf0;--line:#e2cfb2;--good:#5c7a3a;--bad:#a83226;--shadow:0 18px 44px rgba(74,44,18,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+img{max-width:100%;display:block}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+/* intro */
+#intro{position:fixed;inset:0;z-index:90;background:radial-gradient(120% 90% at 50% 110%,#6b3a16,#2b1a10 62%);color:#f7ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s,visibility .6s}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+#introCanvas{position:absolute;inset:0;width:100%;height:100%}
+#intro>*{position:relative}
+.jarMark{width:74px;height:92px;border:3px solid #e8c98a;border-radius:12px 12px 20px 20px;position:relative;overflow:hidden;animation:riseIn .9s cubic-bezier(.2,.9,.25,1.2) both}
+.jarMark:before{content:"";position:absolute;left:-3px;right:-3px;top:0;height:14px;background:#c9973f}
+.jarMark i{position:absolute;bottom:0;left:0;right:0;height:62%;background:linear-gradient(#e8a33d,#b4532a);animation:fillUp 2.2s ease both}
+.jarMark b{position:absolute;border-radius:50%;background:rgba(255,250,240,.85);animation:bub 1.6s ease-in infinite}
+@keyframes fillUp{from{height:8%}to{height:62%}}
+@keyframes bub{from{transform:translateY(26px);opacity:0}30%{opacity:1}to{transform:translateY(-34px);opacity:0}}
+@keyframes riseIn{from{transform:translateY(34px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+#introTitle{font-size:clamp(2.6rem,8vw,4.6rem);font-weight:800;letter-spacing:.01em}
+#introTitle span{display:inline-block;animation:riseIn .7s both}
+#intro p{color:#e5cfa8;max-width:420px}
+.introBar{width:min(300px,70vw);height:5px;border-radius:99px;background:rgba(247,234,210,.22);overflow:hidden}
+.introBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--terra));animation:load 3.4s linear both}
+@keyframes load{to{width:100%}}
+.introSkip{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#cdb28a}
+/* layout: pantry rail + shelf */
+.shell{display:grid;grid-template-columns:232px 1fr;max-width:1320px;margin:0 auto}
+.rail{position:sticky;top:0;height:100vh;padding:26px 20px;background:linear-gradient(180deg,#33200f,#241407);color:#f0dfc2;display:flex;flex-direction:column;gap:6px}
+.rail .brand{font-family:Fraunces,serif;font-size:1.65rem;font-weight:800;color:#fff3da}
+.rail .tag{font-size:.82rem;color:#cdb28a;margin-bottom:20px}
+.rail a{color:#e9d5ae;text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:600;font-size:.94rem;display:flex;justify-content:space-between;align-items:center;transition:.25s}
+.rail a:hover{background:rgba(232,163,61,.16);transform:translateX(3px)}
+.rail a small{color:#a98c5f;font-weight:700}
+.rail .railFoot{margin-top:auto;font-size:.78rem;color:#a98c5f;line-height:1.5}
+main{padding:0 30px 70px;min-width:0}
+.hero{position:relative;margin:22px 0 8px;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);min-height:430px;display:flex;align-items:flex-end}
+.heroImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translateX(0)}to{transform:scale(1.12) translateX(-1.6%)}}
+.heroShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,26,16,.05) 30%,rgba(43,26,16,.82))}
+.heroCopy{position:relative;color:#fff6e6;padding:34px;max-width:640px}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:.74rem;font-weight:800;color:var(--amber)}
+.heroCopy h1{font-size:clamp(2.3rem,5.4vw,3.9rem);font-weight:800;margin:8px 0}
+.heroCopy p{color:#f3e2c4;max-width:520px}
+.heroBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{border:0;border-radius:99px;padding:12px 20px;font-weight:800;background:linear-gradient(135deg,var(--amber),var(--terra));color:#fff8ec;box-shadow:0 10px 24px rgba(180,83,42,.35);transition:.25s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:rgba(255,250,240,.14);border:1.5px solid rgba(255,246,230,.65);box-shadow:none;color:#fff6e6;backdrop-filter:blur(6px)}
+.btn.plain{background:var(--ink);box-shadow:none}
+.btn.small{padding:8px 14px;font-size:.88rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+.stat{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 22px rgba(74,44,18,.07)}
+.stat b{font-family:Fraunces,serif;font-size:1.9rem;display:block}
+.stat span{font-size:.82rem;color:var(--ink2);font-weight:600}
+section{padding:38px 0 6px;scroll-margin-top:16px}
+.secHead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.secHead h2{font-size:clamp(1.7rem,3.4vw,2.4rem)}
+.helper{color:var(--ink2);max-width:680px;margin-bottom:18px}
+.card{background:var(--cream);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 28px rgba(74,44,18,.08)}
+/* shelf of jars */
+.shelfBoard{background:linear-gradient(180deg,#4a2c14,#33200f);border-radius:24px;padding:24px 22px 18px;box-shadow:var(--shadow)}
+.jarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.jarCard{background:linear-gradient(180deg,#fffaf0,#f7ead2);border-radius:18px;padding:16px;position:relative;overflow:hidden;animation:riseIn .6s both}
+.jarCard:nth-child(2){animation-delay:.07s}.jarCard:nth-child(3){animation-delay:.14s}.jarCard:nth-child(4){animation-delay:.21s}
+.jarViz{width:74px;height:104px;margin:2px auto 10px;border:3px solid #c9a86a;border-top-width:10px;border-radius:10px 10px 18px 18px;position:relative;overflow:hidden;background:rgba(255,255,255,.5)}
+.jarFill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--amber),var(--terra));transition:height 1s cubic-bezier(.2,.8,.25,1)}
+.jarFill i{position:absolute;border-radius:50%;background:rgba(255,250,240,.9);animation:bub 2.4s ease-in infinite}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.pill.brew{background:#f3e0bd;color:#7a5212}.pill.taste{background:#dce8c8;color:#415c22}.pill.ready{background:#f6d3bd;color:#8f3a1e}
+.jarCard h3{font-size:1.18rem;text-align:center}
+.jarMeta{text-align:center;color:var(--ink2);font-size:.86rem;margin:4px 0 8px}
+.progress{height:8px;background:#eadfc8;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:99px;transition:width 1s}
+.jarActions{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.chipBtn{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:.82rem;transition:.2s}
+.chipBtn:hover{border-color:var(--bronze);transform:translateY(-1px)}
+.shelfPlank{height:14px;border-radius:4px;background:repeating-linear-gradient(90deg,#6b4423 0 90px,#5d3a1d 90px 180px);margin-top:18px;box-shadow:0 8px 14px rgba(0,0,0,.35)}
+.empty{color:#e9d5ae;text-align:center;padding:26px}
+/* presets */
+.presetGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:14px}
+.preset{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:17px;transition:.25s;position:relative}
+.preset:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--gold)}
+.preset h3{font-size:1.22rem}
+.preset .cat{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--terra)}
+.preset p{font-size:.9rem;color:var(--ink2);margin:7px 0}
+.preset .window{font-weight:800;color:var(--rust)}
+.preset .signs{font-size:.85rem;background:var(--paper2);border-radius:10px;padding:8px 10px}
+.preset .btn{margin-top:12px;width:100%}
+/* forms + sliders */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{font-weight:700;font-size:.9rem;display:block;margin:12px 0 5px}
+label:first-child{margin-top:0}
+input[type=text],input[type=number],select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+textarea{resize:vertical;min-height:64px}
+input[type=range]{width:100%;accent-color:var(--terra);height:28px}
+.rangeRow{display:flex;justify-content:space-between;font-size:.82rem;color:var(--ink2);font-weight:600}
+.bigNum{font-family:Fraunces,serif;font-size:2.6rem;font-weight:800;color:var(--rust);line-height:1}
+.resultBox{background:linear-gradient(150deg,#3a2312,#241407);color:#f7ead2;border-radius:18px;padding:20px}
+.resultBox .bigNum{color:var(--amber)}
+.resultBox p{color:#e5cfa8;font-size:.92rem}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(247,234,210,.25);font-size:.94rem}
+.kv:last-child{border:0}
+/* safety */
+.signGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.sign{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;transition:.2s;text-align:left;width:100%}
+.sign.on{border-color:var(--terra);background:#fdf0e2;box-shadow:0 8px 18px rgba(180,83,42,.14)}
+.sign .box{flex:0 0 22px;width:22px;height:22px;border:2px solid var(--bronze);border-radius:6px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.8rem}
+.sign.on .box{background:var(--terra)}
+.sign b{display:block;font-size:.94rem}.sign span{font-size:.83rem;color:var(--ink2)}
+.verdict{border-radius:18px;padding:20px;margin-top:16px;display:none}
+.verdict.show{display:block;animation:riseIn .45s both}
+.verdict.good{background:#eef3df;border:1.5px solid #b9cb96}
+.verdict.bad{background:#fbe7e0;border:1.5px solid #e0a08d}
+.verdict.wait{background:#f7ead2;border:1.5px solid var(--line)}
+/* log */
+.logList{display:grid;gap:10px}
+.logItem{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px}
+.logItem .meters{margin-left:auto;text-align:right;font-size:.85rem;color:var(--ink2);white-space:nowrap}
+.meterDots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e7d7ba;margin-left:3px}
+.meterDots i.on{background:var(--terra)}
+/* checklist + guides */
+.kitItem{display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px dashed var(--line)}
+.kitItem:last-child{border:0}
+.kitItem .price{margin-left:auto;font-weight:800;white-space:nowrap}
+.toggle{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 13px;font-weight:800;font-size:.82rem}
+.toggle.on{background:var(--good);border-color:var(--good);color:#fff}
+details{background:var(--cream);border:1px solid var(--line);border-radius:16px;padding:16px 19px;margin-bottom:10px}
+summary{font-family:Fraunces,serif;font-size:1.14rem;font-weight:650;cursor:pointer}
+details p{color:var(--ink2);margin-top:8px;font-size:.94rem}
+.flatBand{position:relative;border-radius:24px;overflow:hidden;margin-top:34px;box-shadow:var(--shadow)}
+.flatImg{width:100%;height:340px;object-fit:cover;animation:kenburns 30s ease-in-out infinite alternate}
+.flatBand figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px;color:#fff6e6;background:linear-gradient(transparent,rgba(43,26,16,.85));font-family:Fraunces,serif;font-size:1.4rem}
+footer{margin-top:40px;color:var(--ink2);font-size:.88rem;border-top:1px solid var(--line);padding-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.danger{color:var(--bad);border-color:#e0a08d}
+/* coach + toast */
+#coach{position:fixed;inset:0;z-index:80;background:rgba(36,20,7,.55);display:none;place-items:center;padding:20px}
+#coach.show{display:grid}
+.coachCard{background:var(--cream);border-radius:24px;max-width:440px;width:100%;padding:28px;box-shadow:var(--shadow);animation:riseIn .45s both}
+.coachCard h3{font-size:1.6rem;margin:8px 0}
+.coachDots{display:flex;gap:6px}.coachDots i{width:26px;height:5px;border-radius:99px;background:#e7d7ba}.coachDots i.on{background:var(--terra)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--ink);color:#fff3da;padding:13px 20px;border-radius:99px;font-weight:700;z-index:95;transition:.4s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(22px);transition:.7s cubic-bezier(.2,.8,.25,1)}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}
+ .rail{position:sticky;top:0;height:auto;z-index:50;flex-direction:row;align-items:center;overflow-x:auto;padding:12px 16px;gap:4px}
+ .rail .brand{font-size:1.25rem;margin-right:8px}.rail .tag,.rail .railFoot,.rail a small{display:none}
+ .rail a{white-space:nowrap;padding:7px 10px;font-size:.86rem}
+ main{padding:0 16px 60px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .grid2{grid-template-columns:1fr}
+ .hero{min-height:380px}.heroCopy{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+ <canvas id="introCanvas"></canvas>
+ <div class="jarMark" aria-hidden="true"><i></i><b style="left:16px;bottom:8px;width:9px;height:9px"></b><b style="left:34px;bottom:4px;width:6px;height:6px;animation-delay:.5s"></b><b style="left:48px;bottom:12px;width:7px;height:7px;animation-delay:1s"></b></div>
+ <div id="introTitle" class="serif">FermentKit</div>
+ <p>Good things bubble. Dosa batter, curd, pickles and kombucha — timed properly, tasted on time.</p>
+ <div class="introBar"><i></i></div>
+ <div class="introSkip">Tap anywhere to skip</div>
+</div>
+
+<div class="shell">
+ <nav class="rail" aria-label="FermentKit sections">
+  <div><div class="brand">FermentKit</div><div class="tag">The pantry shelf that keeps time</div></div>
+  <a href="#shelf">My shelf <small id="railJars">0 jars</small></a>
+  <a href="#start">Start a ferment</a>
+  <a href="#salt">Salt maths</a>
+  <a href="#safety">Is it safe?</a>
+  <a href="#log">Taste log</a>
+  <a href="#kit">Starter kit</a>
+  <a href="#guides">Guides</a>
+  <div class="railFoot">Free, no signup. Everything is saved only in this browser, on this device.</div>
+ </nav>
+
+ <main>
+  <header class="hero">
+   <img class="heroImg" src="fermentkit-hero.webp" alt="Jars of pickle, kombucha and kraut beside risen batter and set curd on a wooden shelf" onerror="this.style.display='none'">
+   <div class="heroShade"></div>
+   <div class="heroCopy">
+    <div class="eyebrow">Fermentation, without the guessing</div>
+    <h1>Good things bubble.</h1>
+    <p>Put a jar on the shelf and FermentKit watches the clock for you — adjusted for how warm your kitchen actually is — so batter is fluffy, curd is set, and pickles get tasted at their best, not a week late.</p>
+    <div class="heroBtns"><a class="btn" href="#start">Start a ferment</a><a class="btn ghost" href="#shelf">See my shelf</a></div>
+   </div>
+  </header>
+
+  <div class="stats" aria-label="Your fermenting at a glance">
+   <div class="stat"><b id="stJars">0</b><span>jars on the shelf</span></div>
+   <div class="stat"><b id="stTaste">0</b><span>ready to taste now</span></div>
+   <div class="stat"><b id="stLog">0</b><span>taste notes logged</span></div>
+   <div class="stat"><b id="stTemp">28°C</b><span>your kitchen temperature</span></div>
+  </div>
+
+  <section id="shelf" class="reveal">
+   <div class="secHead"><h2>My shelf</h2><span class="pill taste" id="shelfNote">Live clocks</span></div>
+   <p class="helper">Every jar you start sits here with its own clock. The fill level shows how far it is through its ideal window — when a jar says <b>Taste now</b>, open it, taste a little, and decide. Your taste beats any timer.</p>
+   <div class="card" style="margin-bottom:16px">
+    <label for="kitchenTemp">How warm is your kitchen right now? <span id="tempLabel" style="color:var(--rust)">28°C</span></label>
+    <input type="range" id="kitchenTemp" min="16" max="38" step="1" value="28" aria-describedby="tempHelp">
+    <div class="rangeRow"><span>16°C · hill-station winter</span><span>38°C · peak summer</span></div>
+    <p id="tempHelp" style="color:var(--ink2);font-size:.9rem;margin-top:6px"></p>
+   </div>
+   <div class="shelfBoard">
+    <div class="jarGrid" id="jarGrid"></div>
+    <div class="shelfPlank"></div>
+   </div>
+  </section>
+
+  <section id="start" class="reveal">
+   <div class="secHead"><h2>Start a ferment</h2></div>
+   <p class="helper">Pick what you are making. Times below already include your kitchen temperature, so a cold Bengaluru December and a hot Kochi April get different clocks — as they should.</p>
+   <div class="presetGrid" id="presetGrid"></div>
+   <div class="card" style="margin-top:16px">
+    <h3 style="font-size:1.3rem">Already started one?</h3>
+    <p style="color:var(--ink2);font-size:.92rem">Add a jar that is already on your counter — tell FermentKit how long ago you started it.</p>
+    <div class="grid2">
+     <div><label for="addPreset">What is it?</label><select id="addPreset"></select></div>
+     <div><label for="addName">Your name for it (optional)</label><input type="text" id="addName" placeholder="e.g. Sunday batter"></div>
+     <div><label for="addAgo">Started how many hours ago?</label><input type="number" id="addAgo" min="0" max="2000" step="0.5" value="0"></div>
+     <div><label for="addNote">Note (optional)</label><input type="text" id="addNote" placeholder="e.g. extra fenugreek"></div>
+    </div>
+    <button class="btn" id="addJarBtn" style="margin-top:16px">Put it on the shelf</button>
+   </div>
+  </section>
+
+  <section id="salt" class="reveal">
+   <div class="secHead"><h2>Salt maths, done right</h2></div>
+   <p class="helper">Salt is the gatekeeper: enough of it and good bacteria win; too little and the wrong microbes move in. For pickles, kraut and hot sauce, weigh the vegetables <b>and</b> the water together, then add salt as a percentage of that total.</p>
+   <div class="grid2">
+    <div class="card">
+     <label for="vegG">Vegetables / fruit (grams)</label>
+     <input type="number" id="vegG" min="0" max="20000" step="10" value="800">
+     <label for="waterMl">Water added (ml)</label>
+     <input type="number" id="waterMl" min="0" max="20000" step="10" value="200">
+     <label for="saltPct">Salt strength: <span id="saltPctLabel" style="color:var(--rust)">2.5%</span></label>
+     <input type="range" id="saltPct" min="1.5" max="5" step="0.1" value="2.5">
+     <div class="rangeRow"><span>1.5% · gentle, fast</span><span>5% · strong, slow</span></div>
+     <p style="color:var(--ink2);font-size:.9rem;margin-top:10px">Everyday guide: kraut and kimchi around 2%, mixed pickles 2.5–3%, chilli ferments 3.5%. Oil pickles (mango, lemon) follow their recipe instead — salt there is for flavour and drawing out water.</p>
+    </div>
+    <div class="resultBox" aria-live="polite">
+     <div class="eyebrow">Weigh out</div>
+     <div class="bigNum" id="saltGrams">25.6 g</div>
+     <p id="saltExplain"></p>
+     <div style="margin-top:14px">
+      <div class="kv"><span>Total in the jar</span><b id="saltTotal">1,000 g</b></div>
+      <div class="kv"><span>About, in spoons</span><b id="saltSpoons">4.3 tsp</b></div>
+      <div class="kv"><span>Brine strength</span><b id="saltStrength">2.5%</b></div>
+     </div>
+     <p style="margin-top:12px">Use plain salt without iodine or anti-caking agents if you can — they can cloud the brine and slow things down. A kitchen scale beats spoons every time.</p>
+    </div>
+   </div>
+  </section>
+
+  <section id="safety" class="reveal">
+   <div class="secHead"><h2>Is it safe?</h2></div>
+   <p class="helper">Tap everything you can see or smell in the jar. FermentKit gives you a plain answer — and the golden rule never changes: <b>when in doubt, throw it out.</b> No pickle is worth a bad night.</p>
+   <div class="signGrid" id="signGrid"></div>
+   <div class="verdict wait" id="verdict" aria-live="polite"></div>
+  </section>
+
+  <section id="log" class="reveal">
+   <div class="secHead"><h2>Taste log</h2></div>
+   <p class="helper">Two numbers and a line of honesty. Next time you make the same thing, your own notes tell you whether to stop a day earlier or push it further.</p>
+   <div class="grid2">
+    <div class="card">
+     <label for="logName">What did you taste?</label>
+     <input type="text" id="logName" placeholder="e.g. Mango pickle, day 9">
+     <label for="logSour">Sourness: <span id="sourLabel" style="color:var(--rust)">3 of 5</span></label>
+     <input type="range" id="logSour" min="1" max="5" step="1" value="3">
+     <div class="rangeRow"><span>1 · barely tangy</span><span>5 · face-puckering</span></div>
+     <label for="logFizz">Fizz / activity: <span id="fizzLabel" style="color:var(--rust)">3 of 5</span></label>
+     <input type="range" id="logFizz" min="1" max="5" step="1" value="3">
+     <div class="rangeRow"><span>1 · flat and quiet</span><span>5 · very bubbly</span></div>
+     <label for="logNote">Your note</label>
+     <textarea id="logNote" placeholder="e.g. Perfect tang. Fridge it today, do not wait."></textarea>
+     <button class="btn" id="logBtn" style="margin-top:14px">Save taste note</button>
+    </div>
+    <div class="logList" id="logList"></div>
+   </div>
+  </section>
+
+  <section id="kit" class="reveal">
+   <div class="secHead"><h2>The starter kit</h2><span class="pill brew" id="kitSummary"></span></div>
+   <p class="helper">You need less than the internet says. Tap what you already own — FermentKit keeps the shopping total honest. Prices are typical Indian online prices, checked as estimates, not promises.</p>
+   <div class="card" id="kitList"></div>
+  </section>
+
+  <section id="guides" class="reveal">
+   <div class="secHead"><h2>Guides worth reading once</h2></div>
+   <p class="helper">Six short reads that prevent almost every beginner mistake.</p>
+   <div id="guideList"></div>
+   <figure class="flatBand">
+    <img class="flatImg" src="fermentkit-flatlay.webp" alt="Glass jars, coarse salt, mustard seed, chillies and turmeric laid out ready for fermenting" onerror="this.parentNode.style.display='none'">
+    <figcaption>Salt, time, and a clean jar. That is the whole recipe.</figcaption>
+   </figure>
+  </section>
+
+  <footer>
+   <span>FermentKit — made for home kitchens. Times are guides; your nose and tongue are the final judges.</span>
+   <span style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="chipBtn" id="copyBtn">Copy my shelf</button>
+    <button class="chipBtn" id="samplesBtn">Remove samples</button>
+    <button class="chipBtn danger" id="eraseBtn">Erase everything</button>
+   </span>
+  </footer>
+ </main>
+</div>
+
+<div id="coach" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
+ <div class="coachCard">
+  <div class="coachDots" id="coachDots"><i class="on"></i><i></i><i></i></div>
+  <h3 id="coachTitle"></h3>
+  <p id="coachText" style="color:var(--ink2)"></p>
+  <div style="display:flex;gap:10px;margin-top:20px">
+   <button class="btn" id="coachNext">Next</button>
+   <button class="chipBtn" id="coachSkip">Skip tour</button>
+  </div>
+ </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var H=3600000;
+var PRESETS=[
+ {id:"batter",name:"Idli / dosa batter",cat:"Everyday",minH:8,maxH:12,ideal:29,salt:null,signs:"Risen by a third, domed top, gentle sour smell, tiny bubbles throughout.",note:"Grind, salt lightly, cover and leave somewhere warm. In winter, rest the vessel in a switched-off oven with the light on."},
+ {id:"curd",name:"Curd / dahi",cat:"Everyday",minH:6,maxH:10,ideal:30,salt:null,signs:"Set like soft jelly, clean milky tang, a spoon stands briefly.",note:"Warm milk (finger-comfortable, about 40-45C), stir in a spoon of yesterday's curd, then do not disturb it. Moving the bowl breaks the set."},
+ {id:"appam",name:"Appam batter",cat:"Everyday",minH:8,maxH:12,ideal:29,salt:null,signs:"Frothy top, sweet-sour smell, batter pours like thin cream.",note:"Coconut milk or a little cooked rice feeds the ferment. A pinch of sugar wakes a sluggish batch."},
+ {id:"kanji",name:"Pazhamkanji water",cat:"Everyday",minH:12,maxH:24,ideal:28,salt:null,signs:"Mildly sour, refreshing, slight fizz on the tongue.",note:"Leftover cooked rice soaked in water overnight, traditionally in an earthen pot. Drink the water in the morning; refrigerate if keeping longer."},
+ {id:"mango",name:"Mango pickle",cat:"Pickles",minH:168,maxH:336,ideal:30,salt:null,signs:"Pieces softened, oil risen to the top, sharp mustard-chilli aroma.",note:"Sun the jar a few hours daily for the first week if you can. Keep pieces under the oil and always use a dry spoon."},
+ {id:"lemon",name:"Lemon pickle",cat:"Pickles",minH:336,maxH:672,ideal:30,salt:null,signs:"Rinds tender and translucent, bitterness mellowed into deep tang.",note:"Patience is the ingredient. Shake the jar every few days so salt and juice coat every piece."},
+ {id:"kraut",name:"Sauerkraut",cat:"Brine ferments",minH:168,maxH:504,ideal:20,salt:2,signs:"Crunchy, cleanly sour, brine slightly cloudy with fine bubbles early on.",note:"Salt at 2% of cabbage weight, massage until its own brine forms, and keep everything under that brine with a weight."},
+ {id:"kimchi",name:"Kimchi",cat:"Brine ferments",minH:48,maxH:120,ideal:20,salt:2.5,signs:"Tangy and lively, gentle fizz, chilli paste glossy.",note:"A day or two on the counter, then the fridge slows it to a crawl. It keeps getting better for weeks in the cold."},
+ {id:"hotsauce",name:"Fermented hot sauce",cat:"Brine ferments",minH:168,maxH:336,ideal:24,salt:3.5,signs:"Bright heat with a rounded tang, peppers softened.",note:"Chillies and garlic under 3.5% brine. Blend with some brine, strain if you like, and refrigerate the finished sauce."},
+ {id:"kombucha",name:"Kombucha",cat:"Drinks",minH:168,maxH:240,ideal:26,salt:null,signs:"Sweetness mostly gone, pleasant vinegar tang, new SCOBY layer forming.",note:"Taste from day 7. Bottle with a little fruit for fizz, but burp bottles daily — pressure builds fast in warm rooms."},
+ {id:"kefir",name:"Milk kefir",cat:"Drinks",minH:18,maxH:24,ideal:23,salt:null,signs:"Thickened like drinkable curd, tangy, grains plump.",note:"Strain the grains out and start the next batch immediately. Over-fermented kefir separates into curds and whey — still usable, just sharper."},
+ {id:"gingerbug",name:"Ginger bug",cat:"Drinks",minH:72,maxH:120,ideal:26,salt:null,signs:"Bubbling actively, sweet ginger-beer smell, foam after feeding.",note:"Feed daily with grated ginger and sugar. Once it fizzes hard, it can carbonate homemade sodas."},
+ {id:"sourdough",name:"Sourdough starter",cat:"Baking",minH:6,maxH:12,ideal:26,salt:null,signs:"Doubled, domed, full of bubbles, smells fruity-sour not like nail polish.",note:"Feed equal weights of flour and water. The float test helps: a spoonful in water should bob, not sink."},
+ {id:"vinegar",name:"Fruit scrap vinegar",cat:"Pantry",minH:504,maxH:1008,ideal:26,salt:null,signs:"Sharp vinegar smell, mother forming on top, sweetness gone.",note:"Apple or pineapple scraps in sweetened water, cloth-covered. Strain after two weeks, then let it sharpen for a few more."}
+];
+var KIT=[
+ {id:"jars",name:"Glass jars with lids (set of 4)",why:"Wide mouths are easier to pack and clean",price:499},
+ {id:"scale",name:"Kitchen scale",why:"Salt percentages need grams, not guesses",price:699},
+ {id:"thermo",name:"Kitchen thermometer",why:"Curd and batter live or die by temperature",price:299},
+ {id:"ph",name:"pH test strips",why:"Below pH 4.6 is the safety line for brine ferments",price:249},
+ {id:"weights",name:"Glass fermentation weights",why:"Keep vegetables under the brine, away from air",price:399},
+ {id:"cloth",name:"Cotton cloth covers + bands",why:"Kombucha and vinegar need to breathe, not host flies",price:199},
+ {id:"labels",name:"Jar labels + marker",why:"Future you will not remember the start date",price:149},
+ {id:"funnel",name:"Wide-mouth funnel",why:"No more brine down the outside of the jar",price:179}
+];
+var GUIDES=[
+ {t:"Clean, not sterile",b:"Hot soapy water and a good rinse is enough for home ferments. You are farming friendly bacteria, not running an operating theatre. What matters is no old food residue, no mouldy lids, and dry spoons in oil pickles."},
+ {t:"Temperature is the real timer",b:"Fermentation roughly doubles in speed for every 10C warmer. That is why the same batter takes 6 hours in May and 14 in December. FermentKit's kitchen-temperature slider applies exactly this rule to every clock on your shelf."},
+ {t:"Under the brine, out of trouble",b:"For brine ferments, anything poking above the liquid meets air, and air invites mould. Use a weight, a cabbage leaf, or a small water-filled bag to keep everything submerged. Skim any white film and check the safety list above."},
+ {t:"Taste early, taste often",b:"Timers tell you when to start tasting, not when to stop. From the beginning of the window, taste a little each day. The right moment is the flavour you like — then refrigerate to slow the ferment almost to a halt."},
+ {t:"The fridge is a pause button",b:"Cold does not stop fermentation, it slows it to a crawl. Batter, curd, kimchi, kraut and kombucha all keep well refrigerated once they taste right. Oil pickles are the exception: they are happiest in a cool dark cupboard with pieces under the oil."},
+ {t:"When in doubt, throw it out",b:"Fuzzy coloured mould, pink slime, or a putrid rotten smell means the whole jar goes — scraping the top off is not enough, because mould roots run deeper than you can see. A white flat film (kahm yeast) or cloudy brine is usually harmless. Losing one jar is cheap; food poisoning is not."}
+];
+var SIGNS=[
+ {id:"mould",name:"Fuzzy coloured mould",desc:"Green, black, blue or orange fuzz on the surface",bad:true},
+ {id:"pink",name:"Pink or orange slime",desc:"Slimy pink film or streaks",bad:true},
+ {id:"putrid",name:"Putrid, rotten smell",desc:"Like garbage or rotten eggs, not sour",bad:true},
+ {id:"black",name:"Black spots through the food",desc:"Dark spots inside pieces, not just on top",bad:true},
+ {id:"kahm",name:"Flat white film",desc:"Matte white layer, sometimes wrinkled (kahm yeast)",bad:false},
+ {id:"bubbles",name:"Bubbles and gentle fizz",desc:"Fine bubbles rising, slight pressure on opening",bad:false},
+ {id:"sour",name:"Clean sour smell",desc:"Tangy, pickly, like vinegar or curd",bad:false},
+ {id:"cloudy",name:"Cloudy brine",desc:"Brine turned milky with white sediment at the bottom",bad:false}
+];
+var KEY="fermentkit-v1";
+function seed(){var now=Date.now();return{
+ temp:28,samples:true,seen:false,
+ jars:[
+  {id:"j1",preset:"batter",name:"Tonight's dosa batter",started:now-5*H,note:"Extra fenugreek this time"},
+  {id:"j2",preset:"curd",name:"Morning curd",started:now-3*H,note:"Set in the clay bowl"},
+  {id:"j3",preset:"mango",name:"Mango pickle",started:now-6*24*H,note:"Sun it again tomorrow"},
+  {id:"j4",preset:"kombucha",name:"Kombucha, batch 3",started:now-4*24*H,note:"Taste from day 7"}
+ ],
+ log:[
+  {id:"l1",name:"Kimchi, day 4",sour:4,fizz:3,note:"Perfect tang. Into the fridge today.",at:now-2*24*H},
+  {id:"l2",name:"Dosa batter, winter batch",sour:2,fizz:2,note:"Slow in the cold. Oven light trick next time.",at:now-5*24*H}
+ ],
+ owned:{jars:true,scale:true},signs:{}
+}}
+var state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!state.jars)state=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+save();
+function preset(id){for(var i=0;i<PRESETS.length;i++)if(PRESETS[i].id===id)return PRESETS[i];return PRESETS[0]}
+function tempFactor(p,temp){var f=Math.pow(2,(p.ideal-temp)/10);return Math.max(0.45,Math.min(2.6,f))}
+function adjusted(p,temp){var f=tempFactor(p,temp);return{minH:p.minH*f,maxH:p.maxH*f,factor:f}}
+function fmtH(h){if(h<1)return Math.round(h*60)+" min";if(h<48)return (Math.round(h*10)/10).toString().replace(/\.0$/,"")+" hours";var d=h/24;return (Math.round(d*10)/10).toString().replace(/\.0$/,"")+" days"}
+function statusOf(jar,temp,now){var p=preset(jar.preset),a=adjusted(p,temp),elapsed=((now||Date.now())-jar.started)/H;
+ var pct=Math.max(0,Math.min(100,elapsed/a.minH*100));
+ var stage=elapsed<a.minH?"brew":(elapsed<=a.maxH?"taste":"ready");
+ return{preset:p,adj:a,elapsed:elapsed,pct:pct,stage:stage,
+  label:stage==="brew"?"Brewing":stage==="taste"?"Taste now":"Ready",
+  remaining:a.minH-elapsed}}
+function saltCalc(veg,water,pct){var total=veg+water;var salt=total*pct/(100-pct);return{total:total,salt:salt,tsp:salt/6,tbsp:salt/18}}
+function safetyVerdict(signs){var bad=SIGNS.filter(function(s){return s.bad&&signs[s.id]}),good=SIGNS.filter(function(s){return !s.bad&&signs[s.id]});
+ if(bad.length)return{k:"bad",title:"Throw this jar out.",body:"You marked "+bad.map(function(s){return s.name.toLowerCase()}).join(", ")+". That is not safe to scrape, cook off or taste-test. Empty the jar, wash it in hot soapy water, and start fresh — one lost jar is cheap insurance."};
+ if(good.length)return{k:"good",title:"That sounds like a healthy ferment.",body:"What you marked — "+good.map(function(s){return s.name.toLowerCase()}).join(", ")+" — is the normal work of friendly bacteria and yeast. Keep everything under the brine, taste as you go, and refrigerate once the flavour is right."};
+ return{k:"wait",title:"Nothing marked yet.",body:"Tap the signs you can see or smell and FermentKit will give you a straight answer."}}
+var toastTimer;
+function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}
+function bubblesHTML(){var s="";for(var i=0;i<5;i++){var sz=4+((i*3)%7);s+='<i style="left:'+(12+i*17)+'%;bottom:'+(4+i*5)+'px;width:'+sz+'px;height:'+sz+'px;animation-delay:'+(i*0.45)+'s"></i>'}return s}
+function renderShelf(){
+ var grid=$("#jarGrid");var tasteCount=0;
+ if(!state.jars.length){grid.innerHTML='<div class="empty">Your shelf is empty. Start a ferment below and its clock will live here.</div>'}
+ else grid.innerHTML=state.jars.map(function(j){
+  var s=statusOf(j,state.temp);if(s.stage==="taste")tasteCount++;
+  var when=s.stage==="brew"?"Taste in about "+fmtH(s.remaining):s.stage==="taste"?"In its best window now — taste it":"Past the window: fridge it or eat it";
+  return '<article class="jarCard"><div class="jarViz"><div class="jarFill" style="height:'+Math.round(12+s.pct*0.8)+'%'+'">'+bubblesHTML()+'</div></div>'
+  +'<div style="text-align:center"><span class="pill '+s.stage+'">'+s.label+'</span></div>'
+  +'<h3>'+esc(j.name)+'</h3><div class="jarMeta">'+esc(s.preset.name)+' · started '+fmtH(s.elapsed)+' ago<br>'+when+'</div>'
+  +'<div class="progress"><i style="width:'+Math.round(s.pct)+'%"></i></div>'
+  +(j.note?'<div class="jarMeta">'+esc(j.note)+'</div>':"")
+  +'<div class="jarActions"><button class="chipBtn" data-taste="'+j.id+'">Log a taste</button><button class="chipBtn" data-done="'+j.id+'">Done / eaten</button></div></article>';
+ }).join("");
+ $("#stJars").textContent=state.jars.length;
+ $("#stTaste").textContent=tasteCount;
+ $("#railJars").textContent=state.jars.length+(state.jars.length===1?" jar":" jars");
+ $("#shelfNote").textContent=tasteCount?tasteCount+" ready to taste":"Live clocks";
+ $$("[data-done]").forEach(function(b){b.addEventListener("click",function(){
+  state.jars=state.jars.filter(function(j){return j.id!==b.getAttribute("data-done")});save();renderShelf();toast("Jar cleared from the shelf. Enjoy.")})});
+ $$("[data-taste]").forEach(function(b){b.addEventListener("click",function(){
+  var j=state.jars.filter(function(x){return x.id===b.getAttribute("data-taste")})[0];
+  if(j){$("#logName").value=j.name;document.getElementById("log").scrollIntoView({behavior:"smooth"});toast("Taste it, then save your note below.")}})});
+}
+function renderPresets(){
+ $("#presetGrid").innerHTML=PRESETS.map(function(p){
+  var a=adjusted(p,state.temp);
+  return '<article class="preset"><div class="cat">'+esc(p.cat)+'</div><h3>'+esc(p.name)+'</h3>'
+  +'<p>'+esc(p.note)+'</p><p class="window">'+fmtH(a.minH)+' – '+fmtH(a.maxH)+' at '+state.temp+'°C</p>'
+  +'<p class="signs"><b>Ready signs:</b> '+esc(p.signs)+'</p>'
+  +(p.salt?'<p style="font-weight:700;color:var(--rust)">Salt: '+p.salt+'% of total weight</p>':"")
+  +'<button class="btn small" data-start="'+p.id+'">Start this now</button></article>';
+ }).join("");
+ $$("[data-start]").forEach(function(b){b.addEventListener("click",function(){
+  var p=preset(b.getAttribute("data-start"));
+  state.jars.unshift({id:"j"+Date.now(),preset:p.id,name:p.name,started:Date.now(),note:""});
+  save();renderShelf();document.getElementById("shelf").scrollIntoView({behavior:"smooth"});
+  toast(p.name+" is on the shelf. First taste in about "+fmtH(adjusted(p,state.temp).minH)+".")})});
+ $("#addPreset").innerHTML=PRESETS.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>'}).join("");
+}
+function renderTemp(){
+ $("#tempLabel").textContent=state.temp+"°C";$("#stTemp").textContent=state.temp+"°C";
+ var msg=state.temp<22?"A cool kitchen: ferments move slowly and taste cleaner. Batter may need the oven-light trick; curd needs a warm corner.":
+  state.temp>32?"A hot kitchen: everything races. Check batter and curd early, and move finished ferments to the fridge promptly.":
+  "A comfortable fermenting temperature. Most clocks below will behave close to their recipe times.";
+ $("#tempHelp").textContent=msg;
+}
+function renderSalt(){
+ var veg=Math.max(0,parseFloat($("#vegG").value)||0),water=Math.max(0,parseFloat($("#waterMl").value)||0),pct=parseFloat($("#saltPct").value);
+ $("#saltPctLabel").textContent=pct.toFixed(1)+"%";
+ var r=saltCalc(veg,water,pct);
+ $("#saltGrams").textContent=(Math.round(r.salt*10)/10)+" g salt";
+ $("#saltExplain").textContent="For "+veg.toLocaleString("en-IN")+" g of vegetables plus "+water.toLocaleString("en-IN")+" ml of water at "+pct.toFixed(1)+"% strength.";
+ $("#saltTotal").textContent=r.total.toLocaleString("en-IN")+" g";
+ $("#saltSpoons").textContent=(Math.round(r.tsp*10)/10)+" tsp · "+(Math.round(r.tbsp*10)/10)+" tbsp";
+ $("#saltStrength").textContent=pct.toFixed(1)+"%";
+}
+function renderSigns(){
+ $("#signGrid").innerHTML=SIGNS.map(function(s){
+  var on=!!state.signs[s.id];
+  return '<button class="sign'+(on?" on":"")+'" data-sign="'+s.id+'" aria-pressed="'+on+'"><span class="box">'+(on?"×":"")+'</span><span><b>'+esc(s.name)+'</b><span>'+esc(s.desc)+'</span></span></button>';
+ }).join("");
+ $$("[data-sign]").forEach(function(b){b.addEventListener("click",function(){
+  var id=b.getAttribute("data-sign");state.signs[id]=!state.signs[id];save();renderSigns()})});
+ var v=safetyVerdict(state.signs),box=$("#verdict");
+ box.className="verdict show "+v.k;
+ box.innerHTML="<h3 style='font-size:1.35rem'>"+esc(v.title)+"</h3><p style='margin-top:6px'>"+esc(v.body)+"</p>";
+}
+function dots(n){var s='<span class="meterDots">';for(var i=1;i<=5;i++)s+='<i class="'+(i<=n?"on":"")+'"></i>';return s+"</span>"}
+function renderLog(){
+ $("#stLog").textContent=state.log.length;
+ $("#logList").innerHTML=state.log.length?state.log.map(function(e){
+  var d=new Date(e.at);
+  return '<div class="logItem"><div><b>'+esc(e.name)+'</b><div style="color:var(--ink2);font-size:.88rem">'+esc(e.note||"")+'</div>'
+  +'<div style="color:var(--ink2);font-size:.8rem">'+d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+'</div></div>'
+  +'<div class="meters">Sour '+dots(e.sour)+'<br>Fizz '+dots(e.fizz)+'<br><button class="chipBtn" data-dellog="'+e.id+'" style="margin-top:5px">Delete</button></div></div>';
+ }).join(""):'<div class="card">No taste notes yet. Your first honest note is the most useful one.</div>';
+ $$("[data-dellog]").forEach(function(b){b.addEventListener("click",function(){
+  state.log=state.log.filter(function(e){return e.id!==b.getAttribute("data-dellog")});save();renderLog()})});
+}
+function kitTotals(){var total=0,left=0,owned=0;KIT.forEach(function(k){total+=k.price;if(state.owned[k.id])owned++;else left+=k.price});return{total:total,left:left,owned:owned}}
+function renderKit(){
+ $("#kitList").innerHTML=KIT.map(function(k){
+  var on=!!state.owned[k.id];
+  return '<div class="kitItem"><button class="toggle'+(on?" on":"")+'" data-kit="'+k.id+'" aria-pressed="'+on+'">'+(on?"Owned":"Need it")+'</button>'
+  +'<div><b>'+esc(k.name)+'</b><div style="color:var(--ink2);font-size:.88rem">'+esc(k.why)+'</div></div>'
+  +'<span class="price">₹'+k.price.toLocaleString("en-IN")+'</span></div>';
+ }).join("");
+ $$("[data-kit]").forEach(function(b){b.addEventListener("click",function(){
+  var id=b.getAttribute("data-kit");state.owned[id]=!state.owned[id];save();renderKit()})});
+ var t=kitTotals();
+ $("#kitSummary").textContent=t.owned+" of "+KIT.length+" owned · ₹"+t.left.toLocaleString("en-IN")+" to go";
+}
+function renderGuides(){
+ $("#guideList").innerHTML=GUIDES.map(function(g){return "<details><summary>"+esc(g.t)+"</summary><p>"+esc(g.b)+"</p></details>"}).join("");
+}
+function renderAll(){renderTemp();renderShelf();renderPresets();renderSalt();renderSigns();renderLog();renderKit();renderGuides()}
+/* events */
+$("#kitchenTemp").value=state.temp;
+$("#kitchenTemp").addEventListener("input",function(){state.temp=parseInt(this.value,10);save();renderTemp();renderShelf();renderPresets()});
+["vegG","waterMl","saltPct"].forEach(function(id){document.getElementById(id).addEventListener("input",renderSalt)});
+$("#addJarBtn").addEventListener("click",function(){
+ var p=preset($("#addPreset").value),ago=Math.max(0,parseFloat($("#addAgo").value)||0);
+ var name=$("#addName").value.trim()||p.name;
+ state.jars.unshift({id:"j"+Date.now(),preset:p.id,name:name,started:Date.now()-ago*H,note:$("#addNote").value.trim()});
+ save();renderShelf();toast(name+" added to the shelf.");
+ document.getElementById("shelf").scrollIntoView({behavior:"smooth"});
+});
+$("#logSour").addEventListener("input",function(){$("#sourLabel").textContent=this.value+" of 5"});
+$("#logFizz").addEventListener("input",function(){$("#fizzLabel").textContent=this.value+" of 5"});
+$("#logBtn").addEventListener("click",function(){
+ var name=$("#logName").value.trim();
+ if(!name){toast("Give the taste a name first — future you will thank you.");$("#logName").focus();return}
+ state.log.unshift({id:"l"+Date.now(),name:name,sour:parseInt($("#logSour").value,10),fizz:parseInt($("#logFizz").value,10),note:$("#logNote").value.trim(),at:Date.now()});
+ save();renderLog();$("#logName").value="";$("#logNote").value="";toast("Taste note saved.");
+});
+$("#copyBtn").addEventListener("click",function(){
+ var lines=["My FermentKit shelf ("+state.temp+"°C kitchen)"];
+ if(!state.jars.length)lines.push("Shelf is empty.");
+ state.jars.forEach(function(j){var s=statusOf(j,state.temp);lines.push("- "+j.name+": "+s.label+", started "+fmtH(s.elapsed)+" ago, window "+fmtH(s.adj.minH)+"–"+fmtH(s.adj.maxH)+(j.note?" ("+j.note+")":""))});
+ var text=lines.join("\n");
+ function done(){toast("Shelf copied. Paste it anywhere.")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast(text)}ta.remove()}
+});
+$("#samplesBtn").addEventListener("click",function(){
+ if(!state.samples){toast("Samples are already removed.");return}
+ state.jars=state.jars.filter(function(j){return["j1","j2","j3","j4"].indexOf(j.id)===-1});
+ state.log=state.log.filter(function(e){return["l1","l2"].indexOf(e.id)===-1});
+ state.samples=false;save();renderShelf();renderLog();toast("Sample jars and notes removed. The shelf is yours now.");
+});
+var eraseArmed=false;
+$("#eraseBtn").addEventListener("click",function(){
+ if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase all";var b=this;setTimeout(function(){eraseArmed=false;b.textContent="Erase everything"},4000);return}
+ localStorage.removeItem(KEY);state=seed();state.jars=[];state.log=[];state.owned={};state.signs={};state.samples=false;state.seen=true;
+ $("#kitchenTemp").value=state.temp;save();renderAll();this.textContent="Erase everything";eraseArmed=false;toast("Everything erased. A clean, empty shelf.");
+});
+/* intro + coach */
+var COACH=[
+ {t:"Your shelf keeps the clocks",b:"Every jar you start appears on My shelf with a live clock and a fill level. When it says Taste now, open it and trust your tongue."},
+ {t:"Temperature changes everything",b:"Set your kitchen temperature honestly. A cold kitchen slows ferments down; a hot one races them. FermentKit adjusts every window for you."},
+ {t:"Salt by weight, safety by signs",b:"Use the salt maths for pickles and kraut, and the Is it safe? checker whenever a jar looks odd. When in doubt, throw it out."}
+];
+var coachStep=0;
+function showCoach(){$("#coach").classList.add("show");paintCoach()}
+function paintCoach(){$("#coachTitle").textContent=COACH[coachStep].t;$("#coachText").textContent=COACH[coachStep].b;
+ $("#coachNext").textContent=coachStep===COACH.length-1?"Start fermenting":"Next";
+ $$("#coachDots i").forEach(function(d,i){d.className=i===coachStep?"on":""})}
+function endCoach(){$("#coach").classList.remove("show");state.seen=true;save()}
+$("#coachNext").addEventListener("click",function(){if(coachStep<COACH.length-1){coachStep++;paintCoach()}else endCoach()});
+$("#coachSkip").addEventListener("click",endCoach);
+var introDone=false;
+function hideIntro(){if(introDone)return;introDone=true;$("#intro").classList.add("hide");
+ if(!state.seen)setTimeout(showCoach,450)}
+$("#intro").addEventListener("click",hideIntro);
+$("#intro").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "||e.key==="Escape")hideIntro()});
+(function(){
+ var title=$("#introTitle"),text=title.textContent;title.innerHTML="";
+ text.split("").forEach(function(ch,i){var s=document.createElement("span");s.textContent=ch;s.style.animationDelay=(i*0.06)+"s";title.appendChild(s)});
+ var canvas=$("#introCanvas"),ctx=null;try{ctx=canvas.getContext("2d")}catch(e){}
+ var bubbles=[];
+ function size(){canvas.width=window.innerWidth;canvas.height=window.innerHeight}
+ size();window.addEventListener("resize",size);
+ for(var i=0;i<42;i++)bubbles.push({x:Math.random(),y:Math.random(),r:2+Math.random()*7,s:0.0016+Math.random()*0.004,w:Math.random()*6.28});
+ var start=performance.now();
+ function frame(now){if(introDone||!ctx)return;var t=(now-start)/1000;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  bubbles.forEach(function(b){b.y-=b.s;if(b.y<-0.03){b.y=1.03;b.x=Math.random()}
+   var x=(b.x+Math.sin(t*1.4+b.w)*0.008)*canvas.width,y=b.y*canvas.height;
+   ctx.beginPath();ctx.arc(x,y,b.r,0,6.283);ctx.strokeStyle="rgba(232,201,138,.55)";ctx.lineWidth=1.4;ctx.stroke();
+   ctx.beginPath();ctx.arc(x-b.r*0.3,y-b.r*0.3,b.r*0.28,0,6.283);ctx.fillStyle="rgba(255,246,230,.7)";ctx.fill()});
+  requestAnimationFrame(frame)}
+ if(ctx)requestAnimationFrame(frame);
+ setTimeout(hideIntro,state.seen?1400:3600);
+})();
+/* reveal on scroll */
+if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:0.06});
+ $$(".reveal").forEach(function(el){io.observe(el)})}
+else $$(".reveal").forEach(function(el){el.classList.add("in")});
+renderAll();
+setInterval(renderShelf,60000);
+window.FermentKit={PRESETS:PRESETS,KIT:KIT,GUIDES:GUIDES,SIGNS:SIGNS,saltCalc:saltCalc,tempFactor:tempFactor,adjusted:adjusted,statusOf:statusOf,safetyVerdict:safetyVerdict,kitTotals:kitTotals,fmtH:fmtH,getState:function(){return state}};
+</script>
+</body>
+</html>
