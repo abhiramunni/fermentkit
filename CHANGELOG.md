@@ -11,3 +11,4 @@
 - Salt maths verified: 1,000 g at 2.5% needs 25.6 g.
 - Temperature model: roughly x2 speed per 10C, clamped.
 - Safety checker covers mould, pink slime, kahm yeast and more.
+- Starter kit total Rs 2,672 with typical Indian prices.
