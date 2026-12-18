@@ -71,3 +71,4 @@ the final judges — taste from the start of the window, and refrigerate
 once the flavour is right.
 Built as one HTML file — open it anywhere, it just works.
 Works offline after first load, except the web fonts.
+Your data never leaves your browser.
