@@ -69,3 +69,4 @@ and localStorage persistence. `node --check` clean, zero uncaught errors.
 FermentKit's windows are guides, not guarantees. Your nose and tongue are
 the final judges — taste from the start of the window, and refrigerate
 once the flavour is right.
+Built as one HTML file — open it anywhere, it just works.
