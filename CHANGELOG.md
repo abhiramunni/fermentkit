@@ -9,3 +9,4 @@
 - Cinematic bubble intro, three-step tour, localStorage only.
 - QA: 64/64 jsdom assertions, node --check clean.
 - Salt maths verified: 1,000 g at 2.5% needs 25.6 g.
+- Temperature model: roughly x2 speed per 10C, clamped.
