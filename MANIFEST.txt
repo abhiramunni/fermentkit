@@ -1,0 +1,13 @@
+FermentKit — file manifest
+index.html              the whole app (single file, no build step)
+fermentkit-hero.webp    hero photograph (AI-generated, warm editorial)
+fermentkit-flatlay.webp flat-lay photograph (AI-generated)
+qa-test.js              64 headless jsdom assertions
+favicon.svg             jar mark
+404.html                friendly not-found page
+robots.txt              crawler rules
+sitemap.xml             one-URL sitemap
+README.md               this project, explained
+CHANGELOG.md            what changed, when
+LICENSE                 MIT
+.nojekyll               serve files exactly as they are
